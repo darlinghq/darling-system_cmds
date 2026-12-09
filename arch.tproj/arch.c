@@ -45,6 +45,7 @@
 
 #if defined(__x86_64__)
 #include <System/i386/cpu_capabilities.h>
+#include <darling/commpage_caps.h>
 #endif
 
 #if TARGET_OS_OSX
@@ -87,6 +88,10 @@ static const CPUTypes knownArchs[] = {
     {"i386", CPU_TYPE_I386, CPU_SUBTYPE_X86_ALL},
     {"x86_64", CPU_TYPE_X86_64, CPU_SUBTYPE_X86_64_ALL},
     {"x86_64h", CPU_TYPE_X86_64, CPU_SUBTYPE_X86_64_H},
+#ifdef DARLING
+    /* the PowerPC half of a universal binary, run by Darling's PowerPC support (as Rosetta did) */
+    {"ppc", CPU_TYPE_POWERPC, CPU_SUBTYPE_POWERPC_ALL},
+#endif
     {"arm", CPU_TYPE_ARM, CPU_SUBTYPE_ARM_ALL},
     {"arm64", CPU_TYPE_ARM64, CPU_SUBTYPE_ARM64_ALL},
     /* rdar://65725144 ("arch -arm64" command should launch arm64e slice for 2-way fat x86_64+arm64e binaries) */
@@ -150,6 +155,8 @@ isSupportedCPU(cpu_type_t cpu)
 #ifdef DARLING
     if (((*(uint64_t*)_COMM_PAGE_CPU_CAPABILITIES64) & kIsTranslated))
         return cpu == CPU_TYPE_X86_64 || cpu == CPU_TYPE_I386 || cpu == CPU_TYPE_ARM64;
+    if (cpu == CPU_TYPE_POWERPC)
+        return ((*(uint64_t*)_COMM_PAGE_CPU_CAPABILITIES64) & DARLING_COMMPAGE_CAP_PPC_GUEST) != 0;
     return cpu == CPU_TYPE_X86_64 || cpu == CPU_TYPE_I386;
 #else
     if (((*(uint64_t*)_COMM_PAGE_CPU_CAPABILITIES64) & kIsTranslated))

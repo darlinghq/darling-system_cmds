@@ -153,10 +153,13 @@ isSupportedCPU(cpu_type_t cpu)
 {
 #if defined(__x86_64__)
 #ifdef DARLING
-    if (((*(uint64_t*)_COMM_PAGE_CPU_CAPABILITIES64) & kIsTranslated))
+    const uint64_t capabilities = *(const uint64_t *)_COMM_PAGE_CPU_CAPABILITIES64;
+    if (capabilities & kIsTranslated)
         return cpu == CPU_TYPE_X86_64 || cpu == CPU_TYPE_I386 || cpu == CPU_TYPE_ARM64;
     if (cpu == CPU_TYPE_POWERPC)
-        return ((*(uint64_t*)_COMM_PAGE_CPU_CAPABILITIES64) & DARLING_COMMPAGE_CAP_PPC_GUEST) != 0;
+        return (capabilities & DARLING_COMMPAGE_CAP_PPC_GUEST) != 0;
+    if (cpu == CPU_TYPE_ARM64)
+        return (capabilities & DARLING_COMMPAGE_CAP_ARM64_GUEST) != 0;
     return cpu == CPU_TYPE_X86_64 || cpu == CPU_TYPE_I386;
 #else
     if (((*(uint64_t*)_COMM_PAGE_CPU_CAPABILITIES64) & kIsTranslated))

@@ -149,14 +149,19 @@ native64(void)
 }
 
 static bool
-isSupportedCPU(cpu_type_t cpu)
+isSupportedCPU(const CPUTypes *arch)
 {
+    const cpu_type_t cpu = arch->cpu;
 #if defined(__x86_64__)
 #ifdef DARLING
-    if (((*(uint64_t*)_COMM_PAGE_CPU_CAPABILITIES64) & kIsTranslated))
+    const uint64_t capabilities = *(const uint64_t *)_COMM_PAGE_CPU_CAPABILITIES64;
+    if (capabilities & kIsTranslated)
         return cpu == CPU_TYPE_X86_64 || cpu == CPU_TYPE_I386 || cpu == CPU_TYPE_ARM64;
     if (cpu == CPU_TYPE_POWERPC)
-        return ((*(uint64_t*)_COMM_PAGE_CPU_CAPABILITIES64) & DARLING_COMMPAGE_CAP_PPC_GUEST) != 0;
+        return (capabilities & DARLING_COMMPAGE_CAP_PPC_GUEST) != 0;
+    if (cpu == CPU_TYPE_ARM64)
+        return arch->cpusubtype == CPU_SUBTYPE_ARM64_ALL &&
+            (capabilities & DARLING_COMMPAGE_CAP_ARM64_GUEST) != 0;
     return cpu == CPU_TYPE_X86_64 || cpu == CPU_TYPE_I386;
 #else
     if (((*(uint64_t*)_COMM_PAGE_CPU_CAPABILITIES64) & kIsTranslated))
@@ -315,14 +320,15 @@ addCPUbyname(CPU *cpu, const char *name)
     size_t numKnownArchs = sizeof(knownArchs)/sizeof(knownArchs[0]);
     
     for (i=0; i < numKnownArchs; i++) {
-        if (!isSupportedCPU(knownArchs[i].cpu))
+        if (!isSupportedCPU(&knownArchs[i]))
             continue;
         int start = i;
         /* rdar://65725144 ("arch -arm64" command should launch arm64e slice for 2-way fat x86_64+arm64e binaries) */
         /* Add subtypes that closely match the specified name */
         while ( i < numKnownArchs &&
                 0 == strcasecmp(name, knownArchs[i].arch) ) {
-            addCPU(cpu, knownArchs[i].cpu, knownArchs[i].cpusubtype);
+            if (isSupportedCPU(&knownArchs[i]))
+                addCPU(cpu, knownArchs[i].cpu, knownArchs[i].cpusubtype);
             i++;
         }
         if (start != i)

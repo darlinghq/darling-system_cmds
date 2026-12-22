@@ -17,7 +17,7 @@ add_subdirectory(arch)
 add_subdirectory(at)
 add_subdirectory(atrun)
 #add_subdirectory(chkpasswd.tproj) # missing `rpcsvc/yppasswd.h`
-add_subdirectory(chpass.tproj) # compiles, but it's broken because OpenDirectory is just a stub
+add_subdirectory(chpass) # compiles, but it's broken because OpenDirectory is just a stub
 add_subdirectory(cpuctl)
 add_subdirectory(dmesg)
 add_subdirectory(dynamic_pager)

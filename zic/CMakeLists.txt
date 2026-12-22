@@ -1,8 +1,6 @@
 project(system_cmds-zic)
 
 add_darling_executable(zic
-	ialloc.c
-	scheck.c
 	zic.c
 )
 

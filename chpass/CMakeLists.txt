@@ -13,7 +13,6 @@ add_darling_executable(chpass
 	edit.c
 	field.c
 	open_directory.c
-	pw_copy.c
 	table.c
 	util.c
 

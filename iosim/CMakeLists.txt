@@ -1,7 +1,7 @@
 project(system_cmds-iosim)
 
 include_directories(
-	../at.tproj
+	../at
 )
 
 add_darling_executable(iosim

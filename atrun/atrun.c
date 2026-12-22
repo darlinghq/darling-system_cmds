@@ -71,7 +71,7 @@ static const char rcsid[] =
 #include <security/openpam.h>
 #endif
 
-#ifdef __APPLE__
+#if defined(__APPLE__) && !defined(DARLING) // btm.h is private
 #include <btm.h>
 #include <os/feature_private.h>
 #endif // __APPLE__
@@ -157,7 +157,7 @@ run_file(const char *filename, uid_t uid, gid_t gid)
     };
 #endif
     
-#ifdef __APPLE__
+#if defined(__APPLE__) && !defined(DARLING)
     if (os_feature_enabled(cronBTMToggle, cronBTMCheck)) {
 	/* We're using the same name for atrun and cron */
 	bool cron_enabled = false;

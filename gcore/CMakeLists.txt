@@ -6,6 +6,7 @@ add_darling_executable(gcore
 	dyld_shared_cache.c
 	dyld.c
 	main.c
+	notes.c
 	sparse.c
 	threads.c
 	utils.c

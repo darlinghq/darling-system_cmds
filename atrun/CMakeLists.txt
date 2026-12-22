@@ -11,6 +11,7 @@ add_compile_definitions(
 
 add_darling_executable(atrun
 	atrun.c
+	gloadavg.c
 )
 
 install(TARGETS atrun DESTINATION libexec/darling/usr/libexec)

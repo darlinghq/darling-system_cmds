@@ -17,6 +17,7 @@ add_darling_executable(getconf
 	../gen/getconf.tproj/pathconf.c
 	../gen/getconf.tproj/progenv.c
 	../gen/getconf.tproj/sysconf.c
+	../gen/getconf.tproj/unsigned_limits.c
 )
 
 install(TARGETS getconf DESTINATION libexec/darling/usr/bin)

@@ -1,7 +1,7 @@
 /*
  * Copyright is disclaimed as to the contents of this file.
  *
- * $FreeBSD: src/usr.bin/getconf/sysconf.gperf,v 1.5 2003/08/22 17:32:07 markm Exp $
+ * $FreeBSD$
  */
 
 #include <sys/types.h>
@@ -235,6 +235,16 @@ static const struct map wordlist[] = {
 	{ "TZNAME_MAX", _SC_TZNAME_MAX, 1 },
 #else
 	{ "TZNAME_MAX", 0, 0 },
+#endif
+#ifdef _SC_NPROCESSORS_CONF
+	{ "_NPROCESSORS_CONF", _SC_NPROCESSORS_CONF, 1 },
+#else
+	{ "_NPROCESSORS_CONF", 0, 0 },
+#endif
+#ifdef _SC_NPROCESSORS_ONLN
+	{ "_NPROCESSORS_ONLN", _SC_NPROCESSORS_ONLN, 1 },
+#else
+	{ "_NPROCESSORS_ONLN", 0, 0 },
 #endif
 #ifdef _SC_2_CHAR_TERM
 	{ "_POSIX2_CHAR_TERM", _SC_2_CHAR_TERM, 1 },
@@ -521,11 +531,6 @@ static const struct map wordlist[] = {
 #else
 	{ "_POSIX_TIMEOUTS", 0, 0 },
 #endif
-#ifdef _SC_TIMERS
-	{ "_POSIX_TIMERS", _SC_TIMERS, 1 },
-#else
-	{ "_POSIX_TIMERS", 0, 0 },
-#endif
 #ifdef _SC_TRACE
 	{ "_POSIX_TRACE", _SC_TRACE, 1 },
 #else
@@ -566,10 +571,20 @@ static const struct map wordlist[] = {
 #else
 	{ "_POSIX_TRACE_USER_EVENT_MAX", 0, 0 },
 #endif
+#ifdef _SC_TIMERS
+	{ "_POSIX_TIMERS", _SC_TIMERS, 1 },
+#else
+	{ "_POSIX_TIMERS", 0, 0 },
+#endif
 #ifdef _SC_TYPED_MEMORY_OBJECTS
 	{ "_POSIX_TYPED_MEMORY_OBJECTS", _SC_TYPED_MEMORY_OBJECTS, 1 },
 #else
 	{ "_POSIX_TYPED_MEMORY_OBJECTS", 0, 0 },
+#endif
+#ifdef _SC_VERSION
+	{ "_POSIX_VERSION", _SC_VERSION, 1 },
+#else
+	{ "_POSIX_VERSION", 0, 0 },
 #endif
 #ifdef _SC_V6_ILP32_OFF32
 	{ "_POSIX_V6_ILP32_OFF32", _SC_V6_ILP32_OFF32, 1 },
@@ -590,11 +605,6 @@ static const struct map wordlist[] = {
 	{ "_POSIX_V6_LPBIG_OFFBIG", _SC_V6_LPBIG_OFFBIG, 1 },
 #else
 	{ "_POSIX_V6_LPBIG_OFFBIG", 0, 0 },
-#endif
-#ifdef _SC_VERSION
-	{ "_POSIX_VERSION", _SC_VERSION, 1 },
-#else
-	{ "_POSIX_VERSION", 0, 0 },
 #endif
 #ifdef _SC_XOPEN_CRYPT
 	{ "_XOPEN_CRYPT", _SC_XOPEN_CRYPT, 1 },
@@ -648,7 +658,8 @@ static const struct map wordlist[] = {
 #endif
 	{ NULL, 0, 0 }
 };
-#define	NWORDS	(sizeof(wordlist)/sizeof(wordlist[0]) - 1)
+#include <sys/param.h>
+#define	NWORDS	(nitems(wordlist) - 1)
 static const struct map *
 in_word_set(const char *word)
 {
@@ -696,4 +707,15 @@ find_sysconf(const char *name, int *key)
 	}
 #endif /* APPLE_GETCONF_UNDERSCORE */
 	return 0;
+}
+
+void
+foreach_sysconf(void (*func)(const char *, int))
+{
+	const struct map *mp;
+
+	for (mp = wordlist; mp->name != NULL; mp++) {
+		if (mp->valid)
+			func(mp->name, mp->key);
+	}
 }

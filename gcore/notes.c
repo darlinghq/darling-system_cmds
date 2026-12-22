@@ -18,6 +18,14 @@
 #include <libproc.h>
 #include <Kernel/kern/ledger.h>
 #include <kern/kcdata.h>
+
+// values from xnu osfmk/kern/kcdata.h; Darling's copy predates them
+#ifndef TASK_CRASHINFO_TASK_IS_CORPSE_FORK
+#define TASK_CRASHINFO_TASK_IS_CORPSE_FORK 0x837
+#endif
+#ifndef TASK_CRASHINFO_EXCEPTION_TYPE
+#define TASK_CRASHINFO_EXCEPTION_TYPE 0x838
+#endif
 #include <System/sys/persona.h>
 #include <sys/sysctl.h>
 #include <sys/codesign.h>
@@ -26,7 +34,7 @@
 #include <mach-o/dyld_introspection.h>
 #include <mach-o/dyld_process_info.h>
 
-#if TARGET_OS_OSX
+#if TARGET_OS_OSX && !defined(DARLING)
 #include <responsibility.h>
 #endif
 
@@ -246,7 +254,7 @@ populate_task_crash_info_for_live_task(struct task_crashinfo_note_data *tci, tas
         pid_t responsible_pid = -1;
         
         /* responsibility only exists on Mac */
-#if TARGET_OS_OSX
+#if TARGET_OS_OSX && !defined(DARLING)
         const kern_return_t get_responsible_pid_err = responsibility_get_responsible_for_pid(pid, &responsible_pid, NULL, NULL, NULL);
         if (KERN_SUCCESS != get_responsible_pid_err) {
             os_log_error(glog, "failed to get responsible pid with error %{public}s",

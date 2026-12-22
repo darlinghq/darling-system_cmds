@@ -1,10 +1,7 @@
 project(system_cmds-gcore)
 
 add_darling_executable(gcore
-	convert.c
 	corefile.c
-	dyld_shared_cache.c
-	dyld.c
 	main.c
 	notes.c
 	sparse.c

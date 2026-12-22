@@ -21,6 +21,14 @@
 #include <os/log.h>
 #include <os/log_private.h>
 
+#ifdef DARLING
+// libsystem_trace exports these, but Darling's log_private.h does not declare them
+typedef void *os_log_message_t;
+typedef void (^os_log_hook_t)(os_log_type_t type, os_log_message_t msg);
+extern os_log_hook_t os_log_set_hook(os_log_type_t level, os_log_hook_t hook);
+extern char *os_log_copy_message_string(os_log_message_t msg);
+#endif
+
 #include <stdio.h>
 #include <string.h>
 #include <strings.h>

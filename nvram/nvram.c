@@ -35,6 +35,10 @@ cc -o nvram nvram.c -framework CoreFoundation -framework IOKit -Wall
 #include <sys/csr.h>
 #include <os/variant_private.h>
 
+#ifndef kIONVRAMDeletePropertyKeyWRet // Darling's IOKitKeys.h predates it
+#define kIONVRAMDeletePropertyKeyWRet "IONVRAM-DELETEWRET-PROPERTY"
+#endif
+
 #define NVRAM_BYTE_LEN 3
 
 // Prototypes

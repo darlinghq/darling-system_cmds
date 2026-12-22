@@ -945,7 +945,9 @@ kern_vm_tag_name(uint64_t tag)
 	case (VM_KERN_MEMORY_PTE):              name = "VM_KERN_MEMORY_PTE"; break;
 	case (VM_KERN_MEMORY_ZONE):             name = "VM_KERN_MEMORY_ZONE"; break;
 	case (VM_KERN_MEMORY_KALLOC):           name = "VM_KERN_MEMORY_KALLOC"; break;
+#ifdef VM_KERN_MEMORY_KALLOC_DATA
     case (VM_KERN_MEMORY_KALLOC_DATA):      name = "VM_KERN_MEMORY_KALLOC_DATA"; break;
+#endif
     case (VM_KERN_MEMORY_KALLOC_TYPE):      name = "VM_KERN_MEMORY_KALLOC_TYPE"; break;
 	case (VM_KERN_MEMORY_COMPRESSOR):       name = "VM_KERN_MEMORY_COMPRESSOR"; break;
 	case (VM_KERN_MEMORY_COMPRESSED_DATA):  name = "VM_KERN_MEMORY_COMPRESSED_DATA"; break;
@@ -962,11 +964,17 @@ kern_vm_tag_name(uint64_t tag)
 	case (VM_KERN_MEMORY_SKYWALK):          name = "VM_KERN_MEMORY_SKYWALK"; break;
 	case (VM_KERN_MEMORY_LTABLE):           name = "VM_KERN_MEMORY_LTABLE"; break;
 	case (VM_KERN_MEMORY_HV):               name = "VM_KERN_MEMORY_HV"; break;
+#ifdef VM_KERN_MEMORY_TRIAGE
 	case (VM_KERN_MEMORY_TRIAGE):           name = "VM_KERN_MEMORY_TRIAGE"; break;
+#endif
 	case (VM_KERN_MEMORY_ANY):              name = "VM_KERN_MEMORY_ANY"; break;
 	case (VM_KERN_MEMORY_RETIRED):          name = "VM_KERN_MEMORY_RETIRED"; break;
+#ifdef VM_KERN_MEMORY_RECOUNT
 	case (VM_KERN_MEMORY_RECOUNT):          name = "VM_KERN_MEMORY_RECOUNT"; break;
+#endif
+#ifdef VM_KERN_MEMORY_EXCLAVES
 	case (VM_KERN_MEMORY_EXCLAVES):         name = "VM_KERN_MEMORY_EXCLAVES"; break;
+#endif
 	default:                                name = NULL; break;
 	}
 	if (name) {
@@ -993,13 +1001,21 @@ kern_vm_counter_name(uint64_t tag)
 	case (VM_KERN_COUNT_LOPAGE):                    name = "VM_KERN_COUNT_LOPAGE"; break;
 	case (VM_KERN_COUNT_MAP_KERNEL):                name = "VM_KERN_COUNT_MAP_KERNEL"; break;
 	case (VM_KERN_COUNT_MAP_ZONE):                  name = "VM_KERN_COUNT_MAP_ZONE"; break;
+#ifdef VM_KERN_COUNT_MAP_KALLOC_LARGE
 	case (VM_KERN_COUNT_MAP_KALLOC_LARGE):          name = "VM_KERN_COUNT_MAP_KALLOC_LARGE"; break;
+#endif
+#ifdef VM_KERN_COUNT_MAP_KALLOC_LARGE_DATA
     case (VM_KERN_COUNT_MAP_KALLOC_LARGE_DATA):     name = "VM_KERN_COUNT_MAP_KALLOC_LARGE_DATA"; break;
+#endif
+#ifdef VM_KERN_COUNT_MAP_KERNEL_DATA
     case (VM_KERN_COUNT_MAP_KERNEL_DATA):           name = "VM_KERN_COUNT_MAP_KERNEL_DATA"; break;
+#endif
 	case (VM_KERN_COUNT_WIRED_STATIC_KERNELCACHE):
 		name = "VM_KERN_COUNT_WIRED_STATIC_KERNELCACHE";
 		break;
+#ifdef VM_KERN_COUNT_EXCLAVES_CARVEOUT
 	case (VM_KERN_COUNT_EXCLAVES_CARVEOUT):         name = "VM_KERN_COUNT_EXCLAVES_CARVEOUT"; break;
+#endif
 	default:                                                                name = NULL; break;
 	}
 	if (name) {

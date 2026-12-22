@@ -1,6 +1,7 @@
 project(system_cmds-zdump)
 
-include_directories(
+# before the SDK, which has another private.h
+include_directories(BEFORE
 	../zic
 )
 

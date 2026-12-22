@@ -1,7 +1,7 @@
 /*
  * Copyright is disclaimed as to the contents of this file.
  *
- * $FreeBSD: src/usr.bin/getconf/confstr.gperf,v 1.5 2003/08/22 17:32:07 markm Exp $
+ * $FreeBSD$
  */
 
 #include <sys/types.h>
@@ -175,7 +175,8 @@ static const struct map wordlist[] = {
 #endif
 	{ NULL, 0, 0 }
 };
-#define	NWORDS	(sizeof(wordlist)/sizeof(wordlist[0]) - 1)
+#include <sys/param.h>
+#define	NWORDS	(nitems(wordlist) - 1)
 static const struct map *
 in_word_set(const char *word)
 {
@@ -202,4 +203,15 @@ find_confstr(const char *name, int *key)
 		return -1;
 	}
 	return 0;
+}
+
+void
+foreach_confstr(void (*func)(const char *, int))
+{
+	const struct map *mp;
+
+	for (mp = wordlist; mp->name != NULL; mp++) {
+		if (mp->valid)
+			func(mp->name, mp->key);
+	}
 }

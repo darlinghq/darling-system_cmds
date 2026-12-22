@@ -1,7 +1,7 @@
 /*
  * Copyright is disclaimed as to the contents of this file.
  *
- * $FreeBSD: src/usr.bin/getconf/limits.gperf,v 1.2 2003/08/22 17:32:07 markm Exp $
+ * $FreeBSD$
  */
 
 #include <sys/types.h>
@@ -21,6 +21,11 @@ static const struct map *in_word_set(const char *str);
 
 struct map { const char *name; intmax_t value; int valid; };
 static const struct map wordlist[] = {
+#ifdef _POSIX_CLOCKRES_MIN
+	{ "_POSIX_CLOCKRES_MIN", _POSIX_CLOCKRES_MIN, 1 },
+#else
+	{ "_POSIX_CLOCKRES_MIN", 0, 0 },
+#endif
 #ifdef _POSIX_AIO_LISTIO_MAX
 	{ "_POSIX_AIO_LISTIO_MAX", _POSIX_AIO_LISTIO_MAX, 1 },
 #else
@@ -40,11 +45,6 @@ static const struct map wordlist[] = {
 	{ "_POSIX_CHILD_MAX", _POSIX_CHILD_MAX, 1 },
 #else
 	{ "_POSIX_CHILD_MAX", 0, 0 },
-#endif
-#ifdef _POSIX_CLOCKRES_MIN
-	{ "_POSIX_CLOCKRES_MIN", _POSIX_CLOCKRES_MIN, 1 },
-#else
-	{ "_POSIX_CLOCKRES_MIN", 0, 0 },
 #endif
 #ifdef _POSIX_DELAYTIMER_MAX
 	{ "_POSIX_DELAYTIMER_MAX", _POSIX_DELAYTIMER_MAX, 1 },
@@ -351,31 +351,6 @@ static const struct map wordlist[] = {
 #else
 	{ "SSIZE_MAX", 0, 0 },
 #endif
-#ifdef UCHAR_MAX
-	{ "UCHAR_MAX", UCHAR_MAX, 1 },
-#else
-	{ "UCHAR_MAX", 0, 0 },
-#endif
-#ifdef UINT_MAX
-	{ "UINT_MAX", UINT_MAX, 1 },
-#else
-	{ "UINT_MAX", 0, 0 },
-#endif
-#ifdef ULLONG_MAX
-	{ "ULLONG_MAX", ULLONG_MAX, 1 },
-#else
-	{ "ULLONG_MAX", 0, 0 },
-#endif
-#ifdef ULONG_MAX
-	{ "ULONG_MAX", ULONG_MAX, 1 },
-#else
-	{ "ULONG_MAX", 0, 0 },
-#endif
-#ifdef USHRT_MAX
-	{ "USHRT_MAX", USHRT_MAX, 1 },
-#else
-	{ "USHRT_MAX", 0, 0 },
-#endif
 #ifdef WORD_BIT
 	{ "WORD_BIT", WORD_BIT, 1 },
 #else
@@ -423,7 +398,8 @@ static const struct map wordlist[] = {
 #endif
 	{ NULL, 0, 0 }
 };
-#define	NWORDS	(sizeof(wordlist)/sizeof(wordlist[0]) - 1)
+#include <sys/param.h>
+#define	NWORDS	(nitems(wordlist) - 1)
 static const struct map *
 in_word_set(const char *word)
 {

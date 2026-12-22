@@ -42,11 +42,12 @@
 
 #ifdef __APPLE__
 #if __has_include(<EndpointSecuritySystem/ESSubmitSPI.h>)
+#define HAVE_ESS_SUBMIT 1
 #include <EndpointSecuritySystem/ESSubmitSPI.h>
-#endif /* __has_include */
 #include <SoftLinking/WeakLinking.h>
 WEAK_LINK_FORCE_IMPORT(ess_notify_login_login);
 WEAK_LINK_FORCE_IMPORT(ess_notify_login_logout);
+#endif /* __has_include */
 #endif /* __APPLE__ */
 
 #include <err.h>
@@ -123,7 +124,7 @@ au_login_success(int fflag)
 	setenv("SECURITYSESSIONID", session, 1);
 	free(session);
 
-#ifdef __APPLE__
+#ifdef HAVE_ESS_SUBMIT
 	/*
 	 * Emit ES event after setting up the audit session, so the audit
 	 * session ID and audit user ID in the event represent the newly
@@ -131,7 +132,7 @@ au_login_success(int fflag)
 	 */
 	if (ess_notify_login_login != NULL)
 		ess_notify_login_login(true, NULL, pwd->pw_name, &uid);
-#endif /* __APPLE__ */
+#endif /* HAVE_ESS_SUBMIT */
 
 	/* If we are not auditing, don't cut an audit record; just return. */
 	if (au_cond == AUC_NOAUDIT)
@@ -167,7 +168,7 @@ au_login_fail(const char *errmsg, int na, const char *username, int fflag)
 	gid_t gid;
 	pid_t pid = getpid();
 
-#ifdef __APPLE__
+#ifdef HAVE_ESS_SUBMIT
 	if (!fflag &&
 	    ess_notify_login_login != NULL) {
 		if (!na)
@@ -175,7 +176,7 @@ au_login_fail(const char *errmsg, int na, const char *username, int fflag)
 		else if (username != NULL)
 			ess_notify_login_login(false, errmsg, username, NULL);
 	}
-#endif /* __APPLE__ */
+#endif /* HAVE_ESS_SUBMIT */
 
 	/* If we are not auditing, don't cut an audit record; just return. */
  	if (auditon(A_GETCOND, &au_cond, sizeof(au_cond)) < 0) {
@@ -234,11 +235,11 @@ audit_logout(int fflag)
 	pid_t pid = getpid();
 	int au_cond;
 
-#ifdef __APPLE__
+#ifdef HAVE_ESS_SUBMIT
 	if (!fflag &&
 	    ess_notify_login_logout != NULL)
 		ess_notify_login_logout(pwd->pw_name, uid);
-#endif /* __APPLE__ */
+#endif /* HAVE_ESS_SUBMIT */
 
 	/* If we are not auditing, don't cut an audit record; just return. */
 	if (auditon(A_GETCOND, &au_cond, sizeof(au_cond)) < 0) {
